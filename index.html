@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>办公室植物养护记录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2e7d32;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: #fff;
+            color: #558b2f;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            background: #e8f5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #43a047;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .btn-secondary {
+            background: #757575;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #616161;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .plant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .plant-card {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s ease;
+        }
+
+        .plant-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .plant-card.need-water {
+            border: 2px solid #f44336;
+            background: #ffebee;
+        }
+
+        .plant-card h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .plant-info {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .plant-info p {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .plant-info span:first-child {
+            color: #888;
+        }
+
+        .plant-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            color: #2e7d32;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4caf50;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .alert.error {
+            background: #ffcdd2;
+            color: #c62828;
+            display: block;
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #fff3e0;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .reminder-item.need-water {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .reminder-item.no-need {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        .reminder-icon {
+            font-size: 2em;
+            margin-right: 16px;
+        }
+
+        .reminder-info {
+            flex: 1;
+        }
+
+        .reminder-info h4 {
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .reminder-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .rank-list {
+            margin-top: 20px;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: linear-gradient(90deg, #fafafa 0%, #f5f5f5 100%);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .rank-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #bdbdbd;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 16px;
+        }
+
+        .rank-item:nth-child(1) .rank-number {
+            background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);
+        }
+
+        .rank-item:nth-child(2) .rank-number {
+            background: linear-gradient(135deg, #c0c0c0 0%, #9e9e9e 100%);
+        }
+
+        .rank-item:nth-child(3) .rank-number {
+            background: linear-gradient(135deg, #cd7f32 0%, #a0522d 100%);
+        }
+
+        .rank-info {
+            flex: 1;
+        }
+
+        .rank-info h4 {
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .rank-count {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .rank-unit {
+            font-size: 0.9em;
+            color: #888;
+            margin-left: 4px;
+        }
+
+        .record-item {
+            padding: 16px;
+            background: #fafafa;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .record-item.浇水 {
+            border-left-color: #2196f3;
+        }
+
+        .record-item.施肥 {
+            border-left-color: #9c27b0;
+        }
+
+        .record-item.修剪 {
+            border-left-color: #ff9800;
+        }
+
+        .record-item.换盆 {
+            border-left-color: #795548;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .record-action {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .record-action.浇水 {
+            background: #2196f3;
+        }
+
+        .record-action.施肥 {
+            background: #9c27b0;
+        }
+
+        .record-action.修剪 {
+            background: #ff9800;
+        }
+
+        .record-action.换盆 {
+            background: #795548;
+        }
+
+        .record-time {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .record-operator {
+            color: #555;
+            font-size: 15px;
+        }
+
+        .record-plant {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            margin-top: 12px;
+            font-size: 16px;
+        }
+
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #2e7d32;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .history-plant-name {
+            color: #2e7d32;
+            font-size: 1.5em;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .plant-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 办公室植物养护记录</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="plants">植物档案</button>
+            <button class="tab-btn" data-tab="reminders">浇水提醒</button>
+            <button class="tab-btn" data-tab="rank">养护排行</button>
+            <button class="tab-btn" data-tab="records">养护记录</button>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <div id="plants" class="tab-content active">
+            <div class="section-header">
+                <h2>植物列表</h2>
+                <button class="btn btn-primary" onclick="openPlantModal()">+ 添加植物</button>
+            </div>
+            <div id="plantsList"></div>
+        </div>
+
+        <div id="reminders" class="tab-content">
+            <div class="section-header">
+                <h2>浇水提醒</h2>
+                <button class="btn btn-primary" onclick="loadReminders()">🔄 刷新</button>
+            </div>
+            <div id="remindersList"></div>
+        </div>
+
+        <div id="rank" class="tab-content">
+            <div class="section-header">
+                <h2>🏆 本月养护排行 Top5</h2>
+                <button class="btn btn-primary" onclick="loadRank()">🔄 刷新</button>
+            </div>
+            <div id="rankList"></div>
+        </div>
+
+        <div id="records" class="tab-content">
+            <div class="section-header">
+                <h2>最新养护记录</h2>
+                <button class="btn btn-primary" onclick="openRecordModal()">+ 记录养护</button>
+            </div>
+            <div id="recordsList"></div>
+        </div>
+
+        <div id="history" class="tab-content">
+            <div class="history-header">
+                <span id="historyPlantName" class="history-plant-name"></span>
+                <button class="btn btn-secondary" onclick="switchTab('plants')">← 返回</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <div id="plantModal" class="modal">
+        <div class="modal-content">
+            <h2 id="plantModalTitle">添加植物</h2>
+            <form id="plantForm">
+                <input type="hidden" id="plantId">
+                <div class="form-group">
+                    <label>植物名称 *</label>
+                    <input type="text" id="plantName" required>
+                </div>
+                <div class="form-group">
+                    <label>品种</label>
+                    <input type="text" id="plantVariety">
+                </div>
+                <div class="form-group">
+                    <label>摆放位置</label>
+                    <input type="text" id="plantLocation">
+                </div>
+                <div class="form-group">
+                    <label>浇水频率（天）*</label>
+                    <input type="number" id="plantWaterFreq" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>施肥频率（天）*</label>
+                    <input type="number" id="plantFertilizeFreq" min="1" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('plantModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <h2>记录养护操作</h2>
+            <form id="recordForm">
+                <div class="form-group">
+                    <label>选择植物 *</label>
+                    <select id="recordPlantId" required></select>
+                </div>
+                <div class="form-group">
+                    <label>操作人昵称 *</label>
+                    <input type="text" id="recordOperator" required>
+                </div>
+                <div class="form-group">
+                    <label>操作类型 *</label>
+                    <select id="recordAction" required>
+                        <option value="浇水">💧 浇水</option>
+                        <option value="施肥">🌱 施肥</option>
+                        <option value="修剪">✂️ 修剪</option>
+                        <option value="换盆">🪴 换盆</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('recordModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+
+            if (tabId === 'plants') loadPlants();
+            if (tabId === 'reminders') loadReminders();
+            if (tabId === 'rank') loadRank();
+            if (tabId === 'records') loadRecords();
+        }
+
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            setTimeout(() => {
+                alert.className = 'alert';
+            }, 3000);
+        }
+
+        async function apiRequest(url, options = {}) {
+            try {
+                const res = await fetch(url, {
+                    headers: { 'Content-Type': 'application/json' },
+                    ...options
+                });
+                if (!res.ok && res.status !== 204) {
+                    const err = await res.text();
+                    throw new Error(err || '请求失败');
+                }
+                if (res.status === 204) return null;
+                return res.json();
+            } catch (err) {
+                showAlert(err.message, 'error');
+                throw err;
+            }
+        }
+
+        async function loadPlants() {
+            const plants = await apiRequest(`${API_BASE}/api/plants`);
+            const container = document.getElementById('plantsList');
+
+            if (!plants || plants.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🌱</div>
+                        <p>还没有添加任何植物</p>
+                        <p>点击上方按钮添加第一株植物吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `<div class="plant-grid">
+                ${plants.map(p => `
+                    <div class="plant-card ${p.needs_watering ? 'need-water' : ''}">
+                        <h3>🪴 ${p.name} ${p.needs_watering ? '<span style="color:#f44336;font-size:0.6em;">🚨 需浇水</span>' : ''}</h3>
+                        <div class="plant-info">
+                            <p><span>品种：</span><span>${p.variety || '-'}</span></p>
+                            <p><span>位置：</span><span>${p.location || '-'}</span></p>
+                            <p><span>浇水频率：</span><span>每 ${p.water_frequency} 天</span></p>
+                            <p><span>施肥频率：</span><span>每 ${p.fertilize_frequency} 天</span></p>
+                        </div>
+                        <div class="plant-actions">
+                            <button class="btn btn-primary btn-small" onclick="openRecordModalForPlant(${p.id})">+ 记录</button>
+                            <button class="btn btn-secondary btn-small" onclick="viewHistory(${p.id}, '${p.name}')">历史</button>
+                            <button class="btn btn-secondary btn-small" onclick="editPlant(${p.id})">编辑</button>
+                            <button class="btn btn-danger btn-small" onclick="deletePlant(${p.id})">删除</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>`;
+        }
+
+        async function loadReminders() {
+            const reminders = await apiRequest(`${API_BASE}/api/reminders`);
+            const container = document.getElementById('remindersList');
+
+            if (!reminders || reminders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🌿</div>
+                        <p>还没有植物数据</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...reminders].sort((a, b) => {
+                if (a.need_water !== b.need_water) return b.need_water - a.need_water;
+                return b.days_since_watered - a.days_since_watered;
+            });
+
+            container.innerHTML = sorted.map(r => {
+                const statusClass = r.need_water ? 'need-water' : 'no-need';
+                const icon = r.need_water ? '🚨' : '✅';
+                const statusText = r.need_water 
+                    ? `<span style="color:#d32f2f;font-weight:bold;">需要浇水！</span>（已 ${r.days_since_watered} 天没浇水）`
+                    : `状态良好（距上次浇水 ${r.days_since_watered} 天）`;
+                return `
+                    <div class="reminder-item ${statusClass}">
+                        <div class="reminder-icon">${icon}</div>
+                        <div class="reminder-info">
+                            <h4>${r.plant_name} <small style="color:#888;font-weight:normal;">(${r.location || '-'})</small></h4>
+                            <p>${statusText}</p>
+                            <p style="font-size:13px;color:#888;">上次浇水：${r.last_water_time} | 浇水周期：每 ${r.water_frequency} 天</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadRank() {
+            const rank = await apiRequest(`${API_BASE}/api/rank`);
+            const container = document.getElementById('rankList');
+
+            if (!rank || rank.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🏆</div>
+                        <p>本月还没有养护记录</p>
+                        <p>快去给植物浇水，争夺第一吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `<div class="rank-list">
+                ${rank.map((r, i) => `
+                    <div class="rank-item">
+                        <div class="rank-number">${i + 1}</div>
+                        <div class="rank-info">
+                            <h4>${r.operator}</h4>
+                        </div>
+                        <div class="rank-count">${r.count}<span class="rank-unit">次</span></div>
+                    </div>
+                `).join('')}
+            </div>`;
+        }
+
+        async function loadRecords() {
+            const records = await apiRequest(`${API_BASE}/api/records`);
+            renderRecords(records, 'recordsList');
+        }
+
+        async function viewHistory(plantId, plantName) {
+            const records = await apiRequest(`${API_BASE}/api/records/${plantId}`);
+            document.getElementById('historyPlantName').textContent = `📜 ${plantName} - 养护历史`;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('history').classList.add('active');
+            renderRecords(records, 'historyList');
+        }
+
+        function renderRecords(records, containerId) {
+            const container = document.getElementById(containerId);
+
+            if (!records || records.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p>还没有养护记录</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const actionEmoji = { '浇水': '💧', '施肥': '🌱', '修剪': '✂️', '换盆': '🪴' };
+
+            container.innerHTML = records.map(r => `
+                <div class="record-item ${r.action}">
+                    <div class="record-header">
+                        <span class="record-action ${r.action}">${actionEmoji[r.action] || ''} ${r.action}</span>
+                        <span class="record-time">${r.action_time}</span>
+                    </div>
+                    <p class="record-operator">👤 ${r.operator}</p>
+                    <p class="record-plant">🪴 ${r.plant_name}</p>
+                </div>
+            `).join('');
+        }
+
+        function openPlantModal() {
+            document.getElementById('plantModalTitle').textContent = '添加植物';
+            document.getElementById('plantForm').reset();
+            document.getElementById('plantId').value = '';
+            document.getElementById('plantModal').classList.add('active');
+        }
+
+        async function editPlant(id) {
+            const plant = await apiRequest(`${API_BASE}/api/plants/${id}`);
+            document.getElementById('plantModalTitle').textContent = '编辑植物';
+            document.getElementById('plantId').value = plant.id;
+            document.getElementById('plantName').value = plant.name;
+            document.getElementById('plantVariety').value = plant.variety || '';
+            document.getElementById('plantLocation').value = plant.location || '';
+            document.getElementById('plantWaterFreq').value = plant.water_frequency;
+            document.getElementById('plantFertilizeFreq').value = plant.fertilize_frequency;
+            document.getElementById('plantModal').classList.add('active');
+        }
+
+        async function deletePlant(id) {
+            if (!confirm('确定要删除这株植物吗？相关的养护记录也会被删除。')) return;
+            await apiRequest(`${API_BASE}/api/plants/${id}`, { method: 'DELETE' });
+            showAlert('删除成功');
+            loadPlants();
+        }
+
+        async function openRecordModal() {
+            await loadPlantSelect();
+            document.getElementById('recordForm').reset();
+            document.getElementById('recordModal').classList.add('active');
+        }
+
+        async function openRecordModalForPlant(plantId) {
+            await loadPlantSelect();
+            document.getElementById('recordPlantId').value = plantId;
+            document.getElementById('recordOperator').value = localStorage.getItem('lastOperator') || '';
+            document.getElementById('recordModal').classList.add('active');
+        }
+
+        async function loadPlantSelect() {
+            const plants = await apiRequest(`${API_BASE}/api/plants`);
+            const select = document.getElementById('recordPlantId');
+            select.innerHTML = '<option value="">请选择植物</option>' + 
+                plants.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        document.getElementById('plantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('plantId').value;
+            const data = {
+                name: document.getElementById('plantName').value,
+                variety: document.getElementById('plantVariety').value,
+                location: document.getElementById('plantLocation').value,
+                water_frequency: parseInt(document.getElementById('plantWaterFreq').value),
+                fertilize_frequency: parseInt(document.getElementById('plantFertilizeFreq').value)
+            };
+
+            if (id) {
+                await apiRequest(`${API_BASE}/api/plants/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                });
+                showAlert('更新成功');
+            } else {
+                await apiRequest(`${API_BASE}/api/plants`, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                showAlert('添加成功');
+            }
+
+            closeModal('plantModal');
+            loadPlants();
+        });
+
+        document.getElementById('recordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                plant_id: parseInt(document.getElementById('recordPlantId').value),
+                operator: document.getElementById('recordOperator').value,
+                action: document.getElementById('recordAction').value
+            };
+
+            localStorage.setItem('lastOperator', data.operator);
+
+            await apiRequest(`${API_BASE}/api/records`, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+
+            showAlert('记录成功，感谢你的付出！💚');
+            closeModal('recordModal');
+            loadPlants();
+            loadReminders();
+            loadRank();
+            loadRecords();
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        loadPlants();
+    </script>
+</body>
+</html>
